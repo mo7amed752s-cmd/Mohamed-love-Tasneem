@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محمد ♥ تسنيم</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=Tajawal:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;overflow-x:hidden;
+  color:#fff1f2;font-family:'Tajawal',sans-serif;
+  background:radial-gradient(circle at top right,#3a1030,#0d0914 50%,#06050a)}
+h1,h2,button,.time{font-family:'Cairo',sans-serif}
+canvas{position:fixed;inset:0;pointer-events:none}
+.page{display:none;position:relative;width:100%;max-width:460px;text-align:center;padding:36px 22px;border-radius:28px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(253,164,175,.25);backdrop-filter:blur(16px);
+  box-shadow:0 25px 60px rgba(0,0,0,.6),0 0 40px rgba(225,29,72,.15)}
+.page.active{display:block;animation:in .8s cubic-bezier(.2,1,.3,1)}
+.page.leave{animation:out .5s forwards}
+@keyframes in{from{opacity:0;transform:perspective(900px) rotateY(-80deg) scale(.7)}}
+@keyframes out{to{opacity:0;transform:perspective(900px) rotateY(80deg) scale(.7)}}
+.heart{font-size:74px;color:#f43f5e;display:inline-block;animation:beat 1.3s infinite;filter:drop-shadow(0 0 18px #f43f5e)}
+@keyframes beat{15%,45%{transform:scale(1.18)}30%,60%{transform:scale(1)}}
+h1{font-size:2rem;margin:10px 0}
+h2{font-size:1.5rem;margin-bottom:20px;color:#fda4af}
+.msg{font-size:1.15rem;line-height:2.1;min-height:150px;margin:10px 0}
+button{width:100%;margin-top:12px;border:0;border-radius:16px;padding:14px;cursor:pointer;color:#fff;font-size:1rem;font-weight:800;
+  background:linear-gradient(135deg,#e11d48,#9f1239);box-shadow:0 10px 25px rgba(225,29,72,.45);transition:transform .2s}
+button:active{transform:scale(.95)}
+button.ghost{background:rgba(255,255,255,.08);box-shadow:none}
+.clock{background:rgba(0,0,0,.3);border:1px solid rgba(253,164,175,.18);border-radius:20px;padding:18px;margin-bottom:14px}
+.time{font-size:2.3rem;font-weight:800;direction:ltr;margin:4px 0}
+.date{opacity:.7;font-size:.9rem}
+.wipe{position:fixed;left:50%;top:50%;z-index:10;font-size:100px;color:#e11d48;pointer-events:none;
+  transform:translate(-50%,-50%);animation:wipe 1.1s ease-in-out forwards}
+@keyframes wipe{0%{transform:translate(-50%,-50%) scale(0)}55%{transform:translate(-50%,-50%) scale(22);opacity:1}100%{transform:translate(-50%,-50%) scale(30);opacity:0}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<section class="page active" id="p1">
+  <div class="heart">♥</div>
+  <h1>إلى تسنيم</h1>
+  <p class="msg">في رسالة مستنياكي من <b>محمد</b>..<br>افتحيها 💌</p>
+  <button onclick="go('p2')">افتحي الرسالة</button>
+</section>
+
+<section class="page" id="p2">
+  <h2>محمد ♥ تسنيم</h2>
+  <p class="msg" id="type"></p>
+  <button onclick="burst(50)">💓 ابعتي نبضة قلب</button>
+  <button onclick="go('p3')">🕒 وقتنا دلوقتي</button>
+</section>
+
+<section class="page" id="p3">
+  <h2>الوقت بينا دلوقتي</h2>
+  <div class="clock">
+    <div>🇪🇬 مصر</div>
+    <div class="time" id="egT"></div>
+    <div class="date" id="egD"></div>
+  </div>
+  <div class="clock">
+    <div>🇶🇦 قطر</div>
+    <div class="time" id="qaT"></div>
+    <div class="date" id="qaD"></div>
+  </div>
+  <p>مهما المسافة بعدت، قلبي معاكي ❤</p>
+  <button onclick="go('p4')">✨ آخر مفاجأة</button>
+  <button class="ghost" onclick="go('p2')">رجوع للرسالة</button>
+</section>
+
+<section class="page" id="p4">
+  <div class="heart">♥</div>
+  <h1>بحبك يا تسنيم</h1>
+  <p class="msg">النهارده وبكرة وكل يوم 🌹<br>— محمد</p>
+  <button onclick="burst(120)">🎆 احتفال</button>
+  <button class="ghost" onclick="go('p1')">من الأول</button>
+</section>
+
+<script>
+const message = "يا تسنيم، وجودك في حياتي هو أجمل حاجة حصلتلي.\nكل يوم بيعدي وأنا متأكد إن اختياري ليكي هو الصح دايمًا.";
+let timer, busy = false;
+
+function type(){
+  const el = document.getElementById('type');
+  let i = 0;
+  clearInterval(timer);
+  el.style.whiteSpace = 'pre-line';
+  el.textContent = '';
+  timer = setInterval(() => {
+    el.textContent = message.slice(0, ++i);
+    if (i >= message.length) clearInterval(timer);
+  }, 45);
+}
+
+function go(id){
+  if (busy) return;
+  busy = true;
+  const current = document.querySelector('.page.active');
+  current.classList.add('leave');
+  const wipe = document.createElement('div');
+  wipe.className = 'wipe';
+  wipe.textContent = '♥';
+  document.body.appendChild(wipe);
+  setTimeout(() => {
+    current.classList.remove('active','leave');
+    document.getElementById(id).classList.add('active');
+    scrollTo(0,0);
+    if (id === 'p2') type();
+    burst(30);
+  }, 550);
+  setTimeout(() => { wipe.remove(); busy = false; }, 1100);
+}
+
+function clock(){
+  const now = new Date();
+  [['eg','Africa/Cairo'],['qa','Asia/Qatar']].forEach(([k, zone]) => {
+    document.getElementById(k+'T').textContent = now.toLocaleTimeString('en-US',{timeZone:zone,hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    document.getElementById(k+'D').textContent = now.toLocaleDateString('ar-EG',{timeZone:zone,weekday:'long',day:'numeric',month:'long'});
+  });
+}
+clock();
+setInterval(clock, 1000);
+
+const c = document.getElementById('c'), x = c.getContext('2d');
+let hearts = [];
+function size(){ c.width = innerWidth; c.height = innerHeight; }
+size();
+addEventListener('resize', size);
+function add(px, py, vx, vy){ hearts.push({px, py, vx, vy, a:1, s:12 + Math.random()*18}); }
+function burst(n){
+  for (let i = 0; i < n; i++)
+    add(c.width/2, c.height*.7, (Math.random()-.5)*9, -Math.random()*8-2);
+}
+setInterval(() => add(Math.random()*c.width, c.height+20, 0, -1-Math.random()), 350);
+(function draw(){
+  x.clearRect(0,0,c.width,c.height);
+  hearts.forEach(h => {
+    h.px += h.vx; h.py += h.vy; h.a -= .004;
+    x.globalAlpha = Math.max(h.a,0)*.7;
+    x.fillStyle = '#fb7185';
+    x.font = h.s+'px serif';
+    x.fillText('♥', h.px, h.py);
+  });
+  hearts = hearts.filter(h => h.a > 0 && h.py > -30);
+  requestAnimationFrame(draw);
+})();
+
+// موسيقى هادية أصلية متولدة بالكود
+let audio, master, step = 0, muted = false;
+const chords = [[261.63,329.63,392,493.88],[220,261.63,329.63,392],[174.61,220,261.63,329.63],[196,246.94,293.66,392]];
+
+function note(freq, start, length, volume){
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = 'sine';
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0, start);
+  g.gain.linearRampToValueAtTime(volume, start + .08);
+  g.gain.exponentialRampToValueAtTime(.001, start + length);
+  o.connect(g).connect(master);
+  o.start(start);
+  o.stop(start + length);
+}
+
+function playBar(){
+  const chord = chords[step++ % chords.length], t = audio.currentTime + .05;
+  note(chord[0]/2, t, 3.8, .25);
+  [0,1,2,3,2,1,2,3].forEach((n, i) => note(chord[n]*2, t + i*.45, 1.6, .12));
+}
+
+function startMusic(){
+  if (audio) { if (!muted) audio.resume(); return; }
+  audio = new (window.AudioContext || window.webkitAudioContext)();
+  master = audio.createGain();
+  master.gain.value = .35;
+  master.connect(audio.destination);
+  playBar();
+  setInterval(() => { if (audio.state === 'running') playBar(); }, 3600);
+}
+
+const musicBtn = document.createElement('button');
+musicBtn.textContent = '🔊';
+musicBtn.setAttribute('aria-label', 'تشغيل أو إيقاف الموسيقى');
+musicBtn.style.cssText = 'position:fixed;top:12px;left:12px;width:48px;height:48px;margin:0;padding:0;border-radius:50%;z-index:20';
+document.body.appendChild(musicBtn);
+
+document.addEventListener('click', e => {
+  if (e.target === musicBtn && audio) {
+    muted = !muted;
+    muted ? audio.suspend() : audio.resume();
+  } else {
+    startMusic();
+  }
+  musicBtn.textContent = muted ? '🔇' : '🔊';
+});
+</script>
+</body>
+</html>
